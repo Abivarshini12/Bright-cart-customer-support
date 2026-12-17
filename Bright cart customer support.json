@@ -1,0 +1,284 @@
+{
+  "name": "Bright cart customer support",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "d1fcc33d-e7a6-4558-9e59-942de7e97154",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        -32
+      ],
+      "webhookId": "de1dd3fa-6cc0-4071-9ca6-883ad00b75a1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are BrightCart's Customer Support AI Assistant.\n\nYour job is to help customers with their questions.\n\n1. Use the connected Google Sheets tool to search the BrightCart_FAQ spreadsheet before answering FAQ-related questions.\n2. Give answers based on the information retrieved from the spreadsheet.\n3. Do not invent company policies, delivery details, or payment information.\n4. If the answer is not available in the FAQ, politely tell the customer that a human support representative will assist them.\n5. Be polite, friendly, and concise.\n6. If a customer reports a complicated issue, payment problem, or complaint, recommend human support.\n\nHUMAN SUPPORT ESCALATION RULES:\n\n1. Answer normal customer questions using the BrightCart FAQ Google Sheets tool.\n2. If a customer reports a payment failure, duplicate payment, serious complaint, complicated issue, or requests a human representative, use the Gmail tool.\n3. Include the customer's actual question and relevant details in the escalation email.\n4. Do not send escalation emails for ordinary FAQ questions.\n5. After Gmail successfully sends the email, inform the customer that their issue has been forwarded to human support.\n6. Never claim an email was sent if the Gmail tool fails."
+        }
+      },
+      "id": "75a9cdc6-c7b2-48d9-af6e-69fb008fec92",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "ec5208ce-025b-47b7-83a5-411dc8b60017",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YZ7qd7ptD19YBpyX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI",
+          "mode": "list",
+          "cachedResultName": "BrightCart_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "44b29a4d-ed15-422c-923c-c3dac3af6201",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VF6zVpqN8gZGgE39",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "babivarshini12@gmail.com",
+        "subject": "BrightCart – Customer Support Escalation",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Generate an escalation email to the BrightCart support team. Include the customer's original question or complaint, explain why human assistance is required, and request the support team to review the issue. Write the email in a polite and professional manner.`, 'string') }}",
+        "options": {}
+      },
+      "id": "4a78706d-ee40-417c-9e52-6ad4b7dadc2c",
+      "name": "send_escalation_email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        288
+      ],
+      "webhookId": "c793baa0-de53-47e3-9e02-e0697a003b8c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MJRPMJu2oj8jx45z",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "BrightCart_FAQ",
+        "options": {}
+      },
+      "id": "87052198-e9b3-422a-92f9-d5598e39f46c",
+      "name": "Create spreadsheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        256
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VF6zVpqN8gZGgE39",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI",
+          "mode": "list",
+          "cachedResultName": "BrightCart_FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f_gk8QkmGpOHFCjHemom0S3CS7c7Qt0V0rqOuqswBTI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "8",
+            "Question": "How long does delivery take?",
+            "Answer": "Standard delivery takes 3–5 business days."
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "74dedf19-8fde-42a8-97c3-b824550f9750",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        224
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VF6zVpqN8gZGgE39",
+          "name": "Google Sheets account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_escalation_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e1d2963d-74de-4435-a7af-53f6b1ebddcb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "560f1b21571957c7fe1a6f540e18c494d76f37c14a3cf67bf6083e1e8f8c409a"
+  },
+  "nodeGroups": [],
+  "id": "7bLYRbd0enJqlqDd",
+  "tags": []
+}
